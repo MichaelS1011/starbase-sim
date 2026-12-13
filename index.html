@@ -5664,6 +5664,42 @@ void main() {
       origApplyShake(dt);
     };
 
+    // ---------- resilient resize (mobile rotation) ----------
+    // The original resize() resizes the composer but not the depth texture
+    // attached to sceneTarget: after rotating a phone (or resizing a window)
+    // the DOF pass renders with mismatched framebuffer attachments and WebGL
+    // spams INVALID_FRAMEBUFFER_OPERATION ("attachments are not all the same
+    // size"). Re-sync the depth texture to the drawing buffer size and dispose
+    // both targets so the next frame reallocates them consistently.
+    const origEngineResize = engine.resize.bind(engine);
+    engine.resize = function () {
+      origEngineResize();
+      try {
+        const target = this.sceneTarget;
+        const depth = target && target.depthTexture;
+        if (depth && depth.image) {
+          const size = {
+            x: 0,
+            y: 0,
+            set(x, y) {
+              this.x = x;
+              this.y = y;
+              return this;
+            },
+          };
+          this.renderer.getDrawingBufferSize(size);
+          if (depth.image.width !== size.x || depth.image.height !== size.y) {
+            depth.image.width = size.x;
+            depth.image.height = size.y;
+            depth.dispose();
+            target.dispose();
+          }
+        }
+      } catch (err) {
+        /* resize hardening must never break the frame */
+      }
+    };
+
     // ---------- ground-ops pacing (realism) ----------
     // Real Starbase: ground operations dominate the cycle (~1 h+ fueling,
     // ~1 h SPMT rollouts, ~30 min crane stacks) while the flight itself is
