@@ -5686,6 +5686,11 @@ void main() {
               this.y = y;
               return this;
             },
+            floor() {
+              this.x = Math.floor(this.x);
+              this.y = Math.floor(this.y);
+              return this;
+            },
           };
           this.renderer.getDrawingBufferSize(size);
           if (depth.image.width !== size.x || depth.image.height !== size.y) {
