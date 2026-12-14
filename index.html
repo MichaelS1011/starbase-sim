@@ -6221,11 +6221,21 @@ void main() {
     .sb-foldable.sb-folded .sb-fold-btn .ico{transform:rotate(180deg)}
     .sb-fold-corner{position:absolute;top:9px;right:6px}
     .nav .nav-list{padding-right:32px!important}
+    /* The hint bar has five tips now (patch H + WASD spans); hard-clipped at
+       both viewport edges it reads as broken. Keep it centered between the
+       two panels and let it wrap as whole chips instead. */
+    .hint{flex-wrap:wrap;justify-content:center;white-space:normal;row-gap:2px;text-align:center}
+    @media (min-width:1001px){.hint{max-width:min(620px,calc(100vw - 700px))}}
+    @media (max-width:1000px){.hint{max-width:calc(100vw - 32px)}}
     /* Mobile polish: the hint bar speaks desktop language (H key, WASD) that
        does not exist on a phone; the eye button collides with the taller top
-       nav; fold chips sit below the 44px touch-target guideline. */
+       nav; fold chips sit below the 44px touch-target guideline. The original
+       tele-strip mobile override forgets height:auto (base rule sets
+       height:0), so the strip renders as a 10px text sliver behind the dock. */
     @media (max-width:599px){
       .hint{display:none!important}
+      .tele-strip{height:auto}
+      .tele-strip .tele .eyebrow{padding-right:3px}
       .sb-eye{top:auto;bottom:calc(188px + var(--safe-b,0px));right:12px}
     }
     @media (pointer:coarse){
@@ -6618,12 +6628,19 @@ void main() {
     };
 
     // Discoverability: extend the hint bar the same way the UI patch does.
+    // The hint's own CSS renders the "·" separators between spans
+    // (.hint span+span:before) — embed the tips as child spans so the
+    // separators match the built-in ones instead of doubling up.
     const hint = document.querySelector(".hint");
     if (hint && !hint.__sbMoveHint) {
       hint.__sbMoveHint = true;
-      const s = document.createElement("span");
-      s.textContent = " · WASD flies where you look · Q/E up/down · Shift boost";
-      hint.appendChild(s);
+      const wrap = document.createElement("span");
+      for (const tip of ["WASD flies where you look", "Q/E up/down", "Shift boost"]) {
+        const part = document.createElement("span");
+        part.textContent = tip;
+        wrap.appendChild(part);
+      }
+      hint.appendChild(wrap);
     }
   };
 
