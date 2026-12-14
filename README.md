@@ -36,6 +36,19 @@ full vehicle turnaround from rollout to launch and recovery.
 | 1-6 | Camera perspectives |
 | Click panel / section headers | Fold, unfold |
 
+## Known deviations
+
+This is a diorama, not a survey. Deliberate simplifications, also noted
+in-app under **Status → About this model**:
+
+- **Site layout** is compressed versus the real 1:1 Starbase footprint.
+- **Gulf of Mexico** sits *north* of the site (behind the pad); in reality it
+  lies *east* of Starbase. Rotating it would mean rebuilding the procedural
+  shoreline, so it is documented instead.
+- **Phase durations** are compressed — fueling, hauls and stacking run on a
+  few simulated minutes instead of real-world hours, so a full turnaround
+  stays watchable in one sitting.
+
 ## Publishing on GitHub Pages
 
 The whole app is one file. Push this repository and enable
